@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo da 4.ª Dinastia</title>
+    <style>
+    * {
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #1a2a6c, #16222a);
+        color: #f5f5f5;
+    }
+
+    .game-container {
+        width: 100%;
+        max-width: 480px;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 16px;
+        padding: 20px 20px 24px;
+        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+    }
+
+    h1 {
+        font-size: 1.3rem;
+        text-align: center;
+        margin: 0 0 10px;
+    }
+
+    .subtitle {
+        font-size: 0.9rem;
+        text-align: center;
+        margin-bottom: 18px;
+        color: #cbd5f5;
+    }
+
+    .score-bar {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        margin-bottom: 12px;
+        color: #d1e0ff;
+    }
+
+    .card {
+        background: linear-gradient(145deg, #ffffff, #e3e7ff);
+        border-radius: 14px;
+        padding: 12px 12px 14px;
+        color: #111827;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .card-image {
+        flex: 0 0 90px;
+        height: 110px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid #111827;
+        background: #111827;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #e5e7eb;
+        font-size: 0.75rem;
+        text-align: center;
+        padding: 4px;
+    }
+
+    .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .card-info {
+        flex: 1;
+    }
+
+    .king-name {
+        font-weight: 700;
+        font-size: 1.05rem;
+        margin-bottom: 4px;
+    }
+
+    .king-dates {
+        font-size: 0.85rem;
+        color: #374151;
+        margin-bottom: 4px;
+    }
+
+    .king-dynasty {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+
+    .question {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #d1d5db;
+        font-size: 0.9rem;
+        color: #111827;
+    }
+
+    .options {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .option-btn {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        text-align: left;
+        background: #e5e7eb;
+        color: #111827;
+        transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .option-btn:hover {
+        background: #d1d5db;
+        transform: translateY(-1px);
+    }
+
+    .option-btn.correct {
+        background: #16a34a;
+        color: #ffffff;
+    }
+
+    .option-btn.wrong {
+        background: #b91c1c;
+        color: #ffffff;
+    }
+
+    .feedback {
+        margin-top: 10px;
+        min-height: 22px;
+        font-size: 0.9rem;
+    }
+
+    .feedback.correct {
+        color: #4ade80;
+    }
+
+    .feedback.wrong {
+        color: #fecaca;
+    }
+
+    .bottom-bar {
+        margin-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85rem;
+    }
+
+    .btn-next,
+    .btn-restart {
+        border-radius: 999px;
+        border: none;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #2563eb;
+        color: #f9fafb;
+        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.6);
+        transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.15s ease;
+    }
+
+    .btn-next:hover,
+    .btn-restart:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(37, 99, 235, 0.7);
+    }
+
+    .btn-next:disabled {
+        opacity: 0.4;
+        cursor: default;
+        box-shadow: none;
+        transform: none;
+    }
+
+    .progress-dots {
+        display: flex;
+        gap: 4px;
+    }
+
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #4b5563;
+        opacity: 0.3;
+    }
+
+    .dot.active {
+        opacity: 1;
+        background: #facc15;
+    }
+
+    .dot.done {
+        opacity: 0.6;
+        background: #22c55e;
+    }
+
+    .final-message {
+        text-align: center;
+        font-size: 0.95rem;
+        margin-top: 8px;
+        color: #c7d2fe;
+    }
+
+    @media (max-width: 520px) {
+        .game-container {
+            margin: 10px;
+        }
+    }
+    </style>
+</head>
+
+<body>
+    <div class="game-container">
+        <h1>Reis da 4.ª Dinastia</h1>
+        <div class="subtitle">Escolhe o cognome correto para cada rei da Dinastia de Bragança.</div>
+        <div class="score-bar">
+            <div>Pergunta: <span id="currentIndex">1</span>/<span id="totalCards">0</span></div>
+            <div>Pontuação: <span id="score">0</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-image" id="kingImageContainer">
+                    <!-- Se tiveres imagem real, troca o texto pelo <img> -->
+                    <span>Sem imagem<br>disponível</span>
+                </div>
+                <div class="card-info">
+                    <div class="king-name" id="kingName">D. João IV</div>
+                    <div class="king-dates" id="kingDates"></div>
+                    <div class="king-dynasty">4.ª Dinastia – Bragança (1640–1910)</div>
+                </div>
+            </div>
+            <div class="question">
+                Qual é o cognome deste rei?
+            </div>
+            <div class="options" id="optionsContainer">
+                <!-- Botões gerados por JavaScript -->
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <div class="bottom-bar">
+                <div class="progress-dots" id="progressDots"></div>
+                <button id="nextButton" class="btn-next" disabled>Próxima carta ▶</button>
+            </div>
+        </div>
+        <div class="final-message" id="finalMessage" style="display:none;"></div>
+        <div style="text-align:center; margin-top:10px;">
+            <button id="restartButton" class="btn-restart" style="display:none;">Recomeçar jogo ↻</button>
+        </div>
+    </div>
+    <script>
+    // Dados do jogo: reis da 4.ª dinastia (Bragança)
+    // Cognomes principais de cada rei/rainha usados como resposta correta.
+    const cartas = [{
+            nome: "D. João IV",
+            datas: "1640 – 1656",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Portrait_of_John%2C_Duke_of_Braganza_c._1630_%28The_Royal_Castle_in_Warsaw%29.png/1280px-Portrait_of_John%2C_Duke_of_Braganza_c._1630_%28The_Royal_Castle_in_Warsaw%29.png", // coloca aqui "joao4.jpg" ou URL se tiveres
+            correta: "O Restaurador",
+            opcoes: ["O Restaurador", "O Vitorioso", "O Pacífico", "O Magnânimo"]
+        },
+        {
+            nome: "D. Afonso VI",
+            datas: "1656 – 1667",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/AfonsoVIpt.jpg/1280px-AfonsoVIpt.jpg",
+            correta: "O Vitorioso",
+            opcoes: ["O Vitorioso", "O Reformador", "O Clemente", "O Libertador"]
+        },
+        {
+            nome: "D. Pedro II",
+            datas: "1683 – 1706",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/e/ed/Pedro_II_PT.png",
+            correta: "O Pacífico",
+            opcoes: ["O Pacífico", "O Reformador", "O Piedoso", "O Bravo"]
+        },
+        {
+            nome: "D. João V",
+            datas: "1706 – 1750",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Ranc%2C_Jean_%28Montpellier%2C_1674_-_Madrid%2C_1735%29_-_Juan_V%2C_rey_de_Portugal_-_P002408_-_Museo_del_Prado.jpg/1280px-Ranc%2C_Jean_%28Montpellier%2C_1674_-_Madrid%2C_1735%29_-_Juan_V%2C_rey_de_Portugal_-_P002408_-_Museo_del_Prado.jpg",
+            correta: "O Magnânimo",
+            opcoes: ["O Magnânimo", "O Venturoso", "O Reformador", "O Conquistador"]
+        },
+        {
+            nome: "D. José I",
+            datas: "1750 – 1777",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Portrait_of_Joseph_Emanuel%2C_King_of_Portugal_%281773%29_-_Miguel_António_do_Amaral.png/960px-Portrait_of_Joseph_Emanuel%2C_King_of_Portugal_%281773%29_-_Miguel_António_do_Amaral.png",
+            correta: "O Reformador",
+            opcoes: ["O Reformador", "O Piedoso", "O Desejado", "O Justo"]
+        },
+        {
+            nome: "D. Maria I",
+            datas: "1777 – 1816",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Maria_I%2C_Queen_of_Portugal_-_Giuseppe_Troni%2C_atribuído_%28Turim%2C_1739-Lisboa%2C_1810%29_-_Google_Cultural_Institute.jpg/1280px-Maria_I%2C_Queen_of_Portugal_-_Giuseppe_Troni%2C_atribuído_%28Turim%2C_1739-Lisboa%2C_1810%29_-_Google_Cultural_Institute.jpg",
+            correta: "A Piedosa",
+            opcoes: ["A Piedosa", "A Louca do Brasil", "A Educadora", "A Formosa"]
+        },
+        {
+            nome: "D. João VI",
+            datas: "1816 – 1826",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/b/bf/Retrato_D._Joao_%28Henri-François_Riesener%29.jpg",
+            correta: "O Clemente",
+            opcoes: ["O Clemente", "O Venturoso", "O Pacífico", "O Bom"]
+        },
+        {
+            nome: "D. Pedro IV",
+            datas: "1826",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/DpedroI-brasil-full.jpg/1280px-DpedroI-brasil-full.jpg",
+            correta: "O Libertador",
+            opcoes: ["O Libertador", "O Restaurador", "O Formoso", "O Bravo"]
+        },
+        {
+            nome: "D. Miguel I",
+            datas: "1853 – 1861",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Retrato_de_D._Miguel_I_–_João_Baptista_Ribeiro.jpg/1280px-Retrato_de_D._Miguel_I_–_João_Baptista_Ribeiro.jpg",
+            correta: "O Absolutista",
+            opcoes: ["O Esperançoso", "O Desejado", "O Absolutista", "O Benigno"]
+        },
+        {
+            nome: "D. Maria II",
+            datas: "1826 – 1828 / 1834 – 1853",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/9/92/Queen_Maria_II_by_John_Simpson.jpg",
+            correta: "A Educadora",
+            opcoes: ["A Educadora", "A Piedosa", "A Diplomata", "A Formosa"]
+        },
+        {
+            nome: "D. Pedro V",
+            datas: "1853 – 1861",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/1/1d/PedroV.JPG",
+            correta: "O Esperançoso",
+            opcoes: ["O Esperançoso", "O Desejado", "O Popular", "O Benigno"]
+        },
+        {
+            nome: "D. Luís I",
+            datas: "1861 – 1889",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Louis_I%2C_Koning_van_Portugal_%281838_-_1889%29_%281%29.jpg/1280px-Louis_I%2C_Koning_van_Portugal_%281838_-_1889%29_%281%29.jpg",
+            correta: "O Popular",
+            opcoes: ["O Popular", "O Reformador", "O Magnânimo", "O Justo"]
+        },
+        {
+            nome: "D. Carlos I",
+            datas: "1889 – 1908",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/c/cf/S.M.F._El-Rei_D._Carlos_I_de_Portugal_%28cropped_2%29.jpg",
+            correta: "O Diplomata",
+            opcoes: ["O Diplomata", "O Martirizado", "O Pacificador", "O Clemente"]
+        },
+        {
+            nome: "D. Manuel II",
+            datas: "1908 – 1910",
+            imagem: "https://upload.wikimedia.org/wikipedia/commons/4/43/Manoel_II%2C_King_of_Portugal_%28Nov_1909%29.png",
+            correta: "O Patriota",
+            opcoes: ["O Patriota", "O Exilado", "O Restaurador", "O Jovem"]
+        }
+    ];
+
+    let indiceAtual = 0;
+    let pontuacao = 0;
+    let respondeu = false;
+
+    const kingNameEl = document.getElementById("kingName");
+    const kingDatesEl = document.getElementById("kingDates");
+    const kingImageContainer = document.getElementById("kingImageContainer");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackEl = document.getElementById("feedback");
+    const currentIndexEl = document.getElementById("currentIndex");
+    const totalCardsEl = document.getElementById("totalCards");
+    const scoreEl = document.getElementById("score");
+    const nextButton = document.getElementById("nextButton");
+    const progressDotsEl = document.getElementById("progressDots");
+    const finalMessageEl = document.getElementById("finalMessage");
+    const restartButton = document.getElementById("restartButton");
+
+    function initGame() {
+        baralharCartas(cartas);
+        totalCardsEl.textContent = cartas.length;
+        criarDots();
+        mostrarCarta();
+    }
+
+    function baralharCartas(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function criarDots() {
+        progressDotsEl.innerHTML = "";
+        for (let i = 0; i < cartas.length; i++) {
+            const dot = document.createElement("div");
+            dot.className = "dot";
+            dot.dataset.index = i;
+            progressDotsEl.appendChild(dot);
+        }
+        atualizarDots();
+    }
+
+    function atualizarDots() {
+        const dots = progressDotsEl.querySelectorAll(".dot");
+        dots.forEach((dot, index) => {
+            dot.className = "dot";
+            if (index < indiceAtual) {
+                dot.classList.add("done");
+            }
+            if (index === indiceAtual) {
+                dot.classList.add("active");
+            }
+        });
+    }
+
+    function mostrarCarta() {
+        const carta = cartas[indiceAtual];
+        respondeu = false;
+
+        currentIndexEl.textContent = indiceAtual + 1;
+        kingNameEl.textContent = carta.nome;
+        kingDatesEl.textContent = carta.datas;
+        feedbackEl.textContent = "";
+        feedbackEl.className = "feedback";
+
+        // imagem (se definires caminho em carta.imagem, mostra <img>)
+        kingImageContainer.innerHTML = "";
+        if (carta.imagem) {
+            const img = document.createElement("img");
+            img.src = carta.imagem;
+            img.alt = carta.nome;
+            kingImageContainer.appendChild(img);
+        } else {
+            const span = document.createElement("span");
+            span.innerHTML = "Sem imagem<br>disponível";
+            kingImageContainer.appendChild(span);
+        }
+
+        // criar botões de opções
+        optionsContainer.innerHTML = "";
+        carta.opcoes.forEach(opcao => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.textContent = opcao;
+            btn.addEventListener("click", () => selecionarOpcao(btn, carta));
+            optionsContainer.appendChild(btn);
+        });
+
+        nextButton.disabled = true;
+        atualizarDots();
+        finalMessageEl.style.display = "none";
+        restartButton.style.display = "none";
+    }
+
+    function selecionarOpcao(botao, carta) {
+        if (respondeu) return;
+        respondeu = true;
+
+        const botoes = optionsContainer.querySelectorAll(".option-btn");
+        botoes.forEach(b => b.disabled = true);
+
+        if (botao.textContent === carta.correta) {
+            botao.classList.add("correct");
+            pontuacao++;
+            scoreEl.textContent = pontuacao;
+            feedbackEl.textContent = "✅ Correto! " + carta.nome + " era conhecido como \"" + carta.correta + "\".";
+            feedbackEl.classList.add("correct");
+        } else {
+            botao.classList.add("wrong");
+            // realçar também a correta
+            botoes.forEach(b => {
+                if (b.textContent === carta.correta) {
+                    b.classList.add("correct");
+                }
+            });
+            feedbackEl.textContent = "❌ Não é esse. O cognome correto é \"" + carta.correta + "\".";
+            feedbackEl.classList.add("wrong");
+        }
+
+        nextButton.disabled = false;
+    }
+
+    function proximaCarta() {
+        if (indiceAtual < cartas.length - 1) {
+            indiceAtual++;
+            mostrarCarta();
+        } else {
+            mostrarResultadoFinal();
+        }
+    }
+
+    function mostrarResultadoFinal() {
+        feedbackEl.textContent = "";
+        nextButton.disabled = true;
+
+        const total = cartas.length;
+        const percent = Math.round((pontuacao / total) * 100);
+
+        finalMessageEl.style.display = "block";
+        finalMessageEl.textContent =
+            "Terminaste o baralho! Acertaste " + pontuacao + " em " + total +
+            " reis (" + percent + "%).";
+
+        restartButton.style.display = "inline-flex";
+    }
+
+    function recomeçarJogo() {
+        indiceAtual = 0;
+        pontuacao = 0;
+        scoreEl.textContent = pontuacao;
+        mostrarCarta();
+    }
+
+    nextButton.addEventListener("click", proximaCarta);
+    restartButton.addEventListener("click", recomeçarJogo);
+
+    initGame();
+    </script>
+</body>
+
+</html>
